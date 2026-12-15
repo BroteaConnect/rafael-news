@@ -1,0 +1,74 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NewsletterStrip from '../../components/NewsletterStrip.astro';
+import DeskHead from '../../components/desk/DeskHead.astro';
+import DeskPulse from '../../components/desk/DeskPulse.astro';
+import DeskChart from '../../components/desk/DeskChart.astro';
+import DeskWatch from '../../components/desk/DeskWatch.astro';
+import DeskFeed from '../../components/desk/DeskFeed.astro';
+import DeskHall from '../../components/desk/DeskHall.astro';
+import DeskCoverage from '../../components/desk/DeskCoverage.astro';
+import DeskVitals from '../../components/desk/DeskVitals.astro';
+import { buildDesk } from '../../lib/desk/view';
+import { t } from '../../lib/i18n';
+import { resolveLocale } from '../../lib/route';
+import '../../styles/desk.css';
+
+const locale = resolveLocale(Astro.params.lang);
+if (!locale) return Astro.rewrite('/404');
+
+const desk = await buildDesk(locale);
+const { series } = desk;
+
+// Every band name is asked for by its literal key, not built from a template:
+// the i18n gate reads the keys out of the source, and a key it cannot read is
+// a key it cannot protect.
+const BAND = {
+  calm: t(locale, 'desk.band.calm'),
+  normal: t(locale, 'desk.band.normal'),
+  tense: t(locale, 'desk.band.tense'),
+  storm: t(locale, 'desk.band.storm'),
+};
+
+// What the browser needs to replay the window. `<` is escaped so that nothing
+// inside a name can ever close the script element it travels in.
+const boot = series && JSON.stringify({
+  ...series.payload,
+  band: BAND,
+  still: t(locale, 'desk.pulse.still'),
+  live: t(locale, 'desk.pulse.live'),
+  replay: t(locale, 'desk.pulse.replay'),
+}).replace(/</g, '\\u003c');
+---
+
+{/* Pinned to the dark scheme and, while the figures are a sample, kept out of
+    search engines: a page of generated quotes must not rank under the name of
+    the analyst who signs the portal. */}
+<Layout locale={locale} title={t(locale, 'desk.title')} description={t(locale, 'desk.description')} theme="dark" noindex={desk.sample}>
+  <div class="desk" id="desk">
+    <div class="desk-glow" aria-hidden="true"></div>
+    <div class="desk-wrap">
+      <DeskHead locale={locale} desk={desk} />
+
+      {desk.sample && <p class="desk-note rise"><strong>{t(locale, 'desk.sample')}</strong>{' '}{t(locale, 'desk.sample-note')}</p>}
+      {!series && <p class="desk-note rise">{t(locale, 'desk.unavailable')}</p>}
+
+      <div class={`desk-grid ${series ? '' : 'desk-grid-news'}`}>
+        {series && <DeskPulse locale={locale} series={series} bandName={BAND[series.band]} />}
+        {series && <DeskChart locale={locale} series={series} />}
+        {series && <DeskWatch locale={locale} series={series} />}
+        <DeskFeed locale={locale} stories={desk.stories} />
+        {series && <DeskHall locale={locale} series={series} />}
+        <DeskCoverage locale={locale} desk={desk} />
+        <DeskVitals locale={locale} desk={desk} bandName={series ? BAND[series.band] : ''} />
+      </div>
+    </div>
+    {boot && <script is:inline type="application/json" id="desk-data" set:html={boot} />}
+  </div>
+  <NewsletterStrip locale={locale} />
+</Layout>
+
+<script>
+  import { boot } from '../../lib/desk/client';
+  boot();
+</script>

@@ -1,0 +1,29 @@
+---
+import type { DeskSeries } from '../../lib/desk/view';
+import { ARROW } from '../../lib/format';
+import { t } from '../../lib/i18n';
+
+interface Props { locale: string; series: DeskSeries }
+const { locale, series } = Astro.props;
+---
+
+{/* The sign travels in the text ("+0,42 %") and in an arrow, never in the
+    colour alone — the same rule the market bar follows. */}
+<section class="panel watch rise" style="--i:3" aria-labelledby="watch-title">
+  <div class="panel-head">
+    <h2 class="label" id="watch-title">{t(locale, 'desk.watch.title')}</h2>
+    <span class="faint" id="desk-watch-hint" hidden>{t(locale, 'desk.watch.hint')}</span>
+  </div>
+  <ul class="watch-list" id="desk-watch">
+    {series.instruments.map((item, i) => (
+      <li>
+        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="name">{item.name}</span>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={item.spark} /></svg>
+          <span class="num">{item.value}</span>
+          <span class={`chg ${item.dir}`}><span aria-hidden="true">{ARROW[item.dir]}</span> {item.pct}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+</section>

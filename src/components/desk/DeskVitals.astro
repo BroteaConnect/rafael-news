@@ -1,0 +1,46 @@
+---
+import { chartGeometry, linePath } from '../../lib/desk/series';
+import type { DeskView } from '../../lib/desk/view';
+import { t } from '../../lib/i18n';
+
+interface Props { locale: string; desk: DeskView; bandName: string }
+const { locale, desk, bandName } = Astro.props;
+const { series } = desk;
+const index = series ? (series.index[series.index.length - 1] ?? 0) : 0;
+const trail = series ? linePath(chartGeometry(series.index).pts) : '';
+---
+
+<section class="panel vitals rise" style="--i:7" aria-labelledby="vitals-title">
+  <h2 class="label" id="vitals-title">{t(locale, 'desk.vitals.title')}</h2>
+  {series && (
+    <div class="gauge">
+      <svg viewBox="0 0 128 128" aria-hidden="true">
+        <g transform="rotate(-90 64 64)">
+          <circle class="ring-track" cx="64" cy="64" r="54" />
+          <circle class="ring" cx="64" cy="64" r="54" pathLength="100" stroke-dasharray={`${index} 100`} />
+        </g>
+      </svg>
+      <p>
+        <span class="visually-hidden">{t(locale, 'desk.vitals.index')}: </span>
+        <span class="big num">{index}</span>
+        <span class="faint">{bandName}</span>
+      </p>
+    </div>
+  )}
+  <dl class="rows">
+    {series && (
+      <div class="row-spark">
+        <dt>{t(locale, 'desk.vitals.trail', { sessions: series.days.length })}</dt>
+        <dd><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={trail} /></svg></dd>
+      </div>
+    )}
+    <div><dt>{t(locale, 'desk.vitals.week')}</dt><dd class="num">{desk.week}</dd></div>
+    <div><dt>{t(locale, 'desk.vitals.reading')}</dt><dd class="num">{t(locale, 'desk.vitals.minutes', { minutes: desk.minutes })}</dd></div>
+  </dl>
+  {series && (
+    <details class="as-text">
+      <summary>{t(locale, 'desk.vitals.method')}</summary>
+      <p>{t(locale, 'desk.vitals.method-body')}</p>
+    </details>
+  )}
+</section>

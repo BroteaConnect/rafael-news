@@ -5,8 +5,18 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { DEFAULT_LOCALE, alternates, dirOf, localePath, stripLocale, t } from '../lib/i18n';
 
-interface Props { title: string; description: string; locale?: string }
-const { title, description, locale = DEFAULT_LOCALE } = Astro.props;
+interface Props {
+  title: string;
+  description: string;
+  locale?: string;
+  /** Pins the page to one scheme through the theme's own `data-theme` switch.
+   *  The desk asks for `dark`: its particle core is additive light, and
+   *  additive light on a cream page is invisible. */
+  theme?: 'dark' | 'light';
+  /** Keeps the page out of search engines (the desk, while its figures are a sample). */
+  noindex?: boolean;
+}
+const { title, description, locale = DEFAULT_LOCALE, theme, noindex = false } = Astro.props;
 
 const path = stripLocale(Astro.url.pathname);
 const abs = (href: string) => (Astro.site ? new URL(href, Astro.site).href : href);
@@ -17,14 +27,15 @@ const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
 ---
 
 <!doctype html>
-<html lang={locale} dir={dirOf(locale)}>
+<html lang={locale} dir={dirOf(locale)} data-theme={theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={abs(Astro.url.pathname)} />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content={theme ?? 'light dark'} />
+    {noindex && <meta name="robots" content="noindex" />}
 
     <!-- La serif de titulares entra en la ruta crítica: es el texto del hero,
          que casi siempre es el elemento LCP. La sans del cuerpo no se precarga

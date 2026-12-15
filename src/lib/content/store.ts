@@ -10,6 +10,8 @@
 // esa firma es el contrato, y es lo que permitió este cambio sin tocar páginas.
 import { current } from './snapshot';
 import { DEFAULT_LOCALE, type Locale } from '../i18n';
+import { dayKey } from '../dates';
+import { sampleHistory, type History } from '../desk/series';
 import type {
   Author, AuthorView, ContentSource, Localized, MarketSnapshot,
   Story, StoryView, TopicId, TopicView,
@@ -155,6 +157,26 @@ export async function getSearchIndex(locale: Locale) {
  *  filtraría la clave y gastaría cuota por visita. */
 export async function getMarket(): Promise<MarketSnapshot> {
   return SOURCE().market;
+}
+
+/** How many sessions the desk looks back. Six weeks: long enough to hold a
+ *  rough patch and the quiet on both sides of it, short enough for a phone. */
+export const HISTORY_SESSIONS = 30;
+
+/**
+ * The series behind `/mesa`, or null when there is none to show.
+ *
+ * While the snapshot is a sample, so is its history: generated, anchored on the
+ * very quotes the market bar prints, and flagged (`History.sample`) so the page
+ * says it out loud. The day F3 plugs a provider in, `sample` goes false and
+ * this body becomes the provider's history — and until that exists it returns
+ * null on purpose. Inventing six weeks of closes around a REAL quote would be
+ * the one thing worse than showing nothing.
+ */
+export async function getMarketHistory(): Promise<History | null> {
+  const market = SOURCE().market;
+  if (!market.sample) return null;
+  return sampleHistory(market.quotes, dayKey(market.asOf), HISTORY_SESSIONS);
 }
 
 /** Margen sobre el retardo declarado a partir del cual el dato deja de

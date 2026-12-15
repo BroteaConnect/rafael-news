@@ -1,0 +1,29 @@
+---
+import type { DeskStory } from '../../lib/desk/view';
+import { localePath, t } from '../../lib/i18n';
+
+interface Props { locale: string; stories: DeskStory[] }
+const { locale, stories } = Astro.props;
+---
+
+<section class="panel feed rise" style="--i:4" aria-labelledby="feed-title">
+  <div class="panel-head">
+    <h2 class="label" id="feed-title">{t(locale, 'desk.feed.title')}</h2>
+    <a class="more" href={localePath(locale, '/noticias')}>{t(locale, 'desk.feed.all')}</a>
+  </div>
+  <ul class="feed-list" id="desk-feed">
+    {stories.map((story) => (
+      <li data-session={story.session}>
+        {/* Relevance is a shape with its words behind it, not a colour. */}
+        <span class={`rel rel-${story.relevance}`} aria-hidden="true"></span>
+        <div>
+          <a href={story.href}>{story.title}</a>
+          <p class="faint">
+            {story.topicName} · <time datetime={story.iso}>{story.when}</time>
+            <span class="visually-hidden"> · {t(locale, `relevance.${story.relevance}`)}</span>
+          </p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

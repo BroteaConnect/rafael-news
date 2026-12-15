@@ -28,10 +28,13 @@ const PRESUPUESTO = {
   '/':                       { html: 14_000, js: 6_000, css: 6_000 },
   '/noticias':               { html: 12_000, js: 6_000, css: 6_000 },
   '/noticia/bce-tipos-septiembre': { html: 12_000, js: 6_000, css: 6_000 },
+  // The desk carries a WebGL shader, a canvas renderer and six weeks of series:
+  // it is the heaviest page by design, and still lighter than one photograph.
+  '/mesa':                   { html: 14_000, js: 13_000, css: 9_000 },
   '/admin/entrar':           { html: 6_000,  js: 2_000, css: 6_000 },
 };
 
-const PAGINAS_PUBLICAS = ['/', '/noticias', '/temas', '/tema/cripto', '/noticia/bce-tipos-septiembre', '/autor/rafael-ojeda', '/legal', '/en/'];
+const PAGINAS_PUBLICAS = ['/', '/noticias', '/mesa', '/temas', '/tema/cripto', '/noticia/bce-tipos-septiembre', '/autor/rafael-ojeda', '/legal', '/en/', '/en/mesa'];
 
 const gz = (s) => gzipSync(Buffer.from(s, 'utf8')).length;
 const fallos = [];

@@ -23,6 +23,7 @@ one per language.
 | --- | --- | --- | --- |
 | `/` | `/en/` | `src/pages/[...lang]/index.astro` | home: hero, cards, newsletter, author, topics |
 | `/noticias` | `/en/noticias` | `[...lang]/noticias.astro` | every story, newest first, grouped by day (`StoryDays`) |
+| `/mesa` | `/en/mesa` | `[...lang]/mesa.astro` | the desk: market pulse, sessions chart, watchlist, latest stories, market hall, coverage by topic, vitals (see [The desk](#the-desk-mesa)) |
 | `/temas` | `/en/temas` | `[...lang]/temas.astro` | topic tiles with counts |
 | `/noticia/<slug>` | `/en/noticia/<slug>` | `[...lang]/noticia/[slug].astro` | story page: sanitised `body` HTML (or the pending notice) + `NewsArticle` JSON-LD + related |
 | `/tema/<slug>` | `/en/tema/<slug>` | `[...lang]/tema/[slug].astro` | stories of one topic |
@@ -1112,6 +1113,71 @@ translated with green CI. That is also what forces the newsletter's key families
 are read from `.astro` and `.ts` sources like any other key, so a Spanish-only
 confirmation email fails the test instead of the reader.
 
+## The desk (`/mesa`)
+
+A console over the same content contract: one page, seven panels, every figure
+server-rendered. It is pinned to the dark scheme (`<Layout theme="dark">`, which
+sets the theme's own `data-theme` switch) because its centrepiece is additive
+light, and additive light on a cream page is invisible.
+
+```
+src/lib/desk/series.ts     pure maths, NO imports: sample history, agitation, chart and stream geometry
+src/lib/desk/view.ts       buildDesk(locale): everything the page prints, already formatted
+src/lib/desk/client.ts     the browser side: one `sel` (session on screen) that every panel follows
+src/lib/desk/core.ts       the pulse — bare WebGL, one POINTS call, one shader
+src/lib/desk/hall.ts       the hall — a 2D canvas, hit-tested against each column's top face
+src/components/desk/*      one component per panel, no scoped styles
+src/styles/desk.css        every desk style, namespaced under `.desk`
+```
+
+**What is real and what is a sample.** Stories, their days, the coverage stream
+and the two counters in *Vitals* come from the snapshot. Quotes and their
+30-session history do not: `getMarketHistory()` (`content/store.ts`) generates
+the history with `sampleHistory()`, seeded per instrument and anchored so the
+last close and the last move are exactly the quote the market bar prints. While
+`market.sample` is true the page says so in a notice, ships
+`<meta name="robots" content="noindex">` and stays out of `/sitemap.xml`. When
+`sample` goes false and there is no provider history yet, `getMarketHistory()`
+returns `null` **on purpose** — the series panels disappear and the news panels
+stay; six invented weeks around a real quote would be worse than nothing.
+
+**Agitation** (`agitation()` in `series.ts`) is the one derived figure: per
+instrument, the mean absolute move of the last five sessions over its mean
+absolute move across the window, averaged across instruments and scaled so `50`
+is an ordinary day and `100` is twice that or more. `BANDS` names the ranges
+(`calm` < 40 ≤ `normal` < 65 ≤ `tense` < 85 ≤ `storm`). It describes what
+happened; the page's own *How agitation is worked out* says it is neither a
+forecast nor a recommendation.
+
+**Nothing on the page may depend on the server's clock.** The ETag is
+`W/"v<contentVersion>-<path>"`, so a `304` can outlive any time-dependent
+markup. That is why the Madrid session bar is filled in by the browser
+(`sessionClock()` in `client.ts`, reading `Europe/Madrid` through `Intl`) and
+why "stories in seven days" counts back from the newest story, not from now.
+
+**Geometry is a 0–100 box.** `chartGeometry()` and `streamPaths()` return paths
+in a 0–100 square; the SVG stretches it (`preserveAspectRatio="none"`,
+`vector-effect: non-scaling-stroke`) and every label is HTML positioned in
+percent. An SVG scaled as a whole takes its text down with it — on a phone that
+is 6px figures. The browser imports the same two functions to redraw the chart
+when the instrument changes, so server and client cannot disagree.
+
+**The pulse** (`core.ts`) is 48,000 points (16,000 under 760px) and one vertex
+shader: each point mixes a loose cloud and a place on one of seven
+counter-rotating latitude bands by `uProg`, with curl noise on top. `client.ts`
+maps agitation to `uProg` (calm → bands, storm → cloud), so dragging the
+scrubber replays the window. There is no 3D library: the gate budgets `/mesa`
+at 13 KB of JavaScript and a scene graph alone is an order of magnitude over.
+Colours are read from the theme tokens at boot, never written in the shader.
+
+**Without JavaScript** the page is complete: index, band, the four figures,
+chart, watchlist, stories, coverage and vitals are HTML and SVG. The scrubber,
+the hall's canvas and its mode switch, the pause button and the watchlist hint
+carry `hidden` and are revealed by `boot()`; the hall's text alternative
+(`<details open>`, one sentence per instrument) is closed by the script only
+once the canvas is up. With `prefers-reduced-motion` the desk starts paused —
+one still frame — and the pause button reads *Resume the animation*.
+
 ## Components
 
 All under `src/components/`, one per page section, every one imported (an orphan
@@ -1119,7 +1185,7 @@ component counts as a dead file against the fleet budget).
 
 | Component | Renders | Takes |
 | --- | --- | --- |
-| `SiteHeader.astro` | sticky header: wordmark, 4 nav links, search, subscribe CTA, market bar | `locale` |
+| `SiteHeader.astro` | sticky header: wordmark, 5 nav links, search, subscribe CTA, market bar | `locale` |
 | `MarketBar.astro` | quote strip with arrow, signed %, and the sample/stale/delay notice | `locale` (data from `getMarket()`) |
 | `Search.astro` | header search dialog; fetches the locale's search index on first open | `locale` |
 | `Hero.astro` | lead story: topic tag, headline, standfirst, by-line | `locale`, `story: StoryView` |
@@ -1132,6 +1198,14 @@ component counts as a dead file against the fleet budget).
 | `StoryVideo.astro` | the story's YouTube video as a **facade**: a 16:9 poster panel with a play button and the `article.video-notice` warning; on click a script replaces the button with the `youtube-nocookie.com` iframe, so no third-party byte is fetched until the reader asks. Renders nothing if the id fails `VIDEO_ID` | `locale`, `videoId: string`, `title: string` |
 | `SiteFooter.astro` | legal links, language switcher, disclaimer, copyright, "powered by brotea" | `locale` |
 | `LanguageSwitcher.astro` | locale links (**generated file**, do not edit) | `locale` |
+| `desk/DeskHead.astro` | desk title, the Madrid session bar (filled by the browser), pause button, subscribe CTA | `locale`, `desk: DeskView` |
+| `desk/DeskPulse.astro` | the agitation index and band, the WebGL canvas with its rings, four session figures, the replay `<input type="range">` | `locale`, `series: DeskSeries`, `bandName` |
+| `desk/DeskChart.astro` | closes of one instrument, the biggest move annotated, one link per session with stories (to `/noticias#dia-<day>`) | `locale`, `series` |
+| `desk/DeskWatch.astro` | every instrument as a button: sparkline, value, signed change with arrow | `locale`, `series` |
+| `desk/DeskFeed.astro` | the four latest stories, relevance as a shape with its words hidden behind it | `locale`, `stories: DeskStory[]` |
+| `desk/DeskHall.astro` | the isometric canvas (instrument × session), its three modes, and the same facts as text | `locale`, `series` |
+| `desk/DeskCoverage.astro` | cumulative share of published stories by topic, as steps of one hue | `locale`, `desk` |
+| `desk/DeskVitals.astro` | agitation gauge and trail, stories and reading minutes of the week, the method note | `locale`, `desk`, `bandName` |
 
 **Heading levels on a listing page: `h1` page title → hidden `h2` section →
 `h3` cards.** `ArticleCard` titles are `h3`, so a `StoryGrid` dropped straight
@@ -1147,7 +1221,9 @@ prints: the visible text is for the reader, the attribute is for machines.
 
 `src/layouts/Layout.astro` wraps them: `<html lang dir>`, title/description,
 canonical, Open Graph, hreflang alternates + `x-default`, the display-font
-preload, analytics and error-tracking snippets, header, `<main>`, footer.
+preload, analytics and error-tracking snippets, header, `<main>`, footer. Two
+optional props: `theme` (`'dark' | 'light'`) pins the page to one scheme through
+`data-theme` and the matching `color-scheme`, and `noindex` adds the robots meta.
 
 ## Theme and formatting rules
 

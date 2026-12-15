@@ -3,6 +3,11 @@
 * { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
+/* A page pinned to one scheme (Layout's `theme` prop) gets the browser's own
+ * widgets — scrollbars, form controls — in that scheme too. theme.css declares
+ * `light dark` for everyone and cannot know a page pinned itself. */
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
 
 body {
   margin: 0;

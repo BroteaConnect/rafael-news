@@ -33,6 +33,12 @@ redondo bonito: un presupuesto que ya se incumple el día que se escribe se
 desactiva a la semana. Hoy la portada gasta ~5,9 KB de HTML, 1,8 de JS y 4,3 de
 CSS comprimidos, con un techo de 14 / 6 / 6.
 
+La mesa (`/mesa`) tiene presupuesto propio: es la página más pesada a propósito
+—lleva un shader, un render en canvas y seis semanas de series— y gasta ~10,7 KB
+de HTML, 10,5 de JS (1,7 de ellos son los datos de las series) y 7,2 de CSS, con
+un techo de 14 / 13 / 9. Ese techo es el motivo de que no lleve ninguna
+librería 3D.
+
 Si tu PR lo revienta, la pregunta no es «subo el número» sino **qué he metido**.
 Subirlo es una decisión consciente que se explica en el commit.
 

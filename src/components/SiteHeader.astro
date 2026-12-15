@@ -7,12 +7,13 @@ interface Props { locale: string }
 const { locale } = Astro.props;
 const home = localePath(locale, '/');
 
-// Las cuatro entradas del brief. Todas llevan a una página que existe salvo el
+// Las entradas del menú. Todas llevan a una página que existe salvo el
 // boletín, que es un ancla de la portada porque la franja vive ahí: un enlace
 // del menú principal que devuelve 404 es el mismo error que un formulario
 // decorativo.
 const NAV = [
   { href: localePath(locale, '/noticias'), key: 'nav.news' },
+  { href: localePath(locale, '/mesa'), key: 'nav.desk' },
   { href: localePath(locale, '/temas'), key: 'nav.topics' },
   { href: localePath(locale, '/autor/rafael-ojeda'), key: 'nav.author' },
   { href: `${home}#newsletter`, key: 'nav.newsletter' },

@@ -18,8 +18,16 @@ Documentation for Brotea News, the server-rendered Astro portal.
   token lifecycle, rate limits), the two newsroom screens (day-grouped list with
   stretched-link rows, two-column editor with its `form=` publish controls), copy
   vs editorial content, the section components, the theme and formatting rules,
-  day grouping in the outlet's timezone (`src/lib/dates.ts`), and where tests
-  must live.
+  day grouping in the outlet's timezone (`src/lib/dates.ts`), where tests
+  must live, and the desk at `/mesa` (`src/lib/desk/`): what on it is real and
+  what is a flagged sample, the agitation index, why nothing on it may depend
+  on the server's clock, the 0–100 geometry shared by server and browser, the
+  library-free WebGL pulse and what the page is without JavaScript.
+- [plan-mesa.md](./plan-mesa.md) *(in Spanish)* — where the desk came from and
+  where it goes: what was taken from the Cantor console and what was left out,
+  what the reference site (CASO Morning Brief) does and where this portal
+  already beats it, and the phases still to build (sources and key terms per
+  story, a real market data provider, the macro radar).
 - [mcp.md](./mcp.md) — the MCP server at `POST /api/mcp`: the transport
   decisions (JSON only, no SSE, stateless, no batching, the two protocol
   versions), the bearer-key model with its scopes, expiry and revocation — and
@@ -49,7 +57,7 @@ Documentation for Brotea News, the server-rendered Astro portal.
 - [gate-web.md](./gate-web.md) *(in Spanish)* — `npm run gate:web`, the speed and
   accessibility gate that fails a PR from its own workflow
   (`.github/workflows/calidad-web.yml`): it boots the built server without
-  `DATABASE_URL` and asks it over HTTP for the gzipped HTML/JS/CSS weight of four
+  `DATABASE_URL` and asks it over HTTP for the gzipped HTML/JS/CSS weight of five
   pages against fixed budgets, `s-maxage` + `ETag` on public pages, `no-store` +
   `noindex` on `/admin`, no `ETag` on `/healthz`, one `h1` with no heading-level
   skips, `alt` on images, a label on every control, and that the home page

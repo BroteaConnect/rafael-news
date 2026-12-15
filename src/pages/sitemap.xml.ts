@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getArticles, getTopics } from '../lib/content/store';
+import { getArticles, getMarket, getTopics } from '../lib/content/store';
 import { LOCALES, localePath } from '../lib/i18n';
 
 // Sitemap con alternativas hreflang. Se genera desde la instantánea, así que
@@ -15,6 +15,10 @@ export const GET: APIRoute = async ({ site }) => {
   for (const topic of await getTopics(LOCALES[0]!)) paths.push(`/tema/${topic.slug}`);
   for (const story of await getArticles(LOCALES[0]!)) paths.push(`/noticia/${story.slug}`);
   paths.push('/autor/rafael-ojeda');
+  // The desk enters the sitemap the day its figures stop being a sample — the
+  // same condition that lifts its `noindex` (mesa.astro). Listing a URL that
+  // asks not to be indexed only teaches a crawler to distrust the sitemap.
+  if (!(await getMarket()).sample) paths.push('/mesa');
 
   // Cada URL declara a sus hermanas en los demás idiomas: sin esto, un buscador
   // trata la versión inglesa como contenido duplicado en vez de traducción.
