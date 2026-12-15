@@ -1,0 +1,33 @@
+---
+import type { DeskView } from '../../lib/desk/view';
+import { t } from '../../lib/i18n';
+
+interface Props { locale: string; desk: DeskView }
+const { locale, desk } = Astro.props;
+// The stack is drawn bottom to top; the key reads top to bottom.
+const key = desk.coverage.map((topic, i) => ({ ...topic, i })).reverse();
+---
+
+{/* The one panel that never shows a sample: it is counted from the stories
+    the portal has actually published. Topics are told apart by their name and
+    their share, and drawn as steps of a single hue — the theme has no
+    categorical palette, and four invented colours would not be one. */}
+<section class="panel cover rise" style="--i:6" aria-labelledby="cover-title">
+  <div class="panel-head">
+    <div>
+      <h2 class="label" id="cover-title">{t(locale, 'desk.coverage.title')}</h2>
+      <p class="soft">{t(locale, 'desk.coverage.sub')}</p>
+    </div>
+  </div>
+  <div class="stream">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {desk.coverage.map((topic, i) => <path class={`s${i % 4}`} d={topic.d} />)}
+    </svg>
+  </div>
+  <p class="xlabs num faint" aria-hidden="true"><span>{desk.coverageFrom}</span><span>{desk.coverageTo}</span></p>
+  <ul class="stream-key">
+    {key.map((topic) => (
+      <li><i class={`s${topic.i % 4}`} aria-hidden="true"></i><span>{topic.name}</span><span class="num">{topic.share}</span></li>
+    ))}
+  </ul>
+</section>

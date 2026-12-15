@@ -1,0 +1,55 @@
+---
+import type { DeskView } from '../../lib/desk/view';
+import { t } from '../../lib/i18n';
+
+interface Props { locale: string; desk: DeskView }
+const { locale, desk } = Astro.props;
+---
+
+<header class="desk-head rise">
+  <div class="desk-title">
+    <p class="label">{t(locale, 'desk.eyebrow')}</p>
+    <h1>{t(locale, 'desk.title')}</h1>
+    {desk.updated && (
+      <p class="soft">
+        {t(locale, 'desk.updated')}
+        <time datetime={desk.updated.iso}>{desk.updated.date}, {desk.updated.time}</time>
+      </p>
+    )}
+  </div>
+
+  {/* The session clock is filled in by the browser, never by the server: the
+      page is cached against the content version, so a status rendered here
+      would still say "open" at midnight. Without JavaScript it states the
+      hours, which are true at any time. "Within session hours" rather than
+      "market open" on purpose: holidays are not known here. */}
+  <div
+    class="session"
+    id="desk-session"
+    data-before={t(locale, 'desk.session.before')}
+    data-open={t(locale, 'desk.session.open')}
+    data-after={t(locale, 'desk.session.after')}
+    data-weekend={t(locale, 'desk.session.weekend')}
+  >
+    <p class="session-row">
+      <span class="label">{t(locale, 'desk.session.label')}</span>
+      <span class="chip" id="session-state">{t(locale, 'desk.session.hours')}</span>
+    </p>
+    <div class="track"><span class="fill" id="session-fill"></span></div>
+    <p class="session-row faint num" aria-hidden="true"><span>09:00</span><span>17:35</span></p>
+  </div>
+
+  <div class="desk-actions">
+    {/* Hidden until the script that makes it do something has loaded. */}
+    <button
+      type="button"
+      class="btn btn-ghost"
+      id="desk-pause"
+      aria-pressed="false"
+      hidden
+      data-pause={t(locale, 'desk.pause')}
+      data-resume={t(locale, 'desk.resume')}
+    >{t(locale, 'desk.pause')}</button>
+    <a class="btn" href="#newsletter">{t(locale, 'cta.subscribe')}</a>
+  </div>
+</header>

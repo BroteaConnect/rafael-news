@@ -1,0 +1,44 @@
+---
+import type { DeskSeries } from '../../lib/desk/view';
+import { t } from '../../lib/i18n';
+
+interface Props { locale: string; series: DeskSeries }
+const { locale, series } = Astro.props;
+---
+
+{/* An isometric hall: one column per instrument and session. It is a plain 2D
+    canvas — the page already spends its one WebGL context on the pulse — and a
+    canvas says nothing to a screen reader, so the same facts are written out
+    below it, one sentence per instrument. */}
+<section class="panel hall rise" style="--i:5" aria-labelledby="hall-title">
+  <div class="panel-head">
+    <div>
+      <h2 class="label" id="hall-title">{t(locale, 'desk.hall.title')}</h2>
+      <p class="soft">{t(locale, 'desk.hall.sub', { instruments: series.instruments.length, sessions: series.days.length })}</p>
+    </div>
+    <fieldset class="seg" id="desk-modes" hidden>
+      <legend class="visually-hidden">{t(locale, 'desk.hall.mode')}</legend>
+      <label><input type="radio" name="hall-mode" value="move" checked /><span>{t(locale, 'desk.hall.move')}</span></label>
+      <label><input type="radio" name="hall-mode" value="dir" /><span>{t(locale, 'desk.hall.direction')}</span></label>
+      <label><input type="radio" name="hall-mode" value="streak" /><span>{t(locale, 'desk.hall.streak')}</span></label>
+    </fieldset>
+  </div>
+  <div class="hall-stage" id="desk-hall-box" hidden>
+    <canvas id="desk-hall" aria-hidden="true" data-streak={t(locale, 'desk.hall.streak')}></canvas>
+    <p class="tip" id="hall-tip" hidden aria-hidden="true"></p>
+    <p class="hall-legend faint" aria-hidden="true">
+      <span>{series.days[0]} → {series.days[series.days.length - 1]}</span>
+      <span class="scale">{t(locale, 'desk.hall.less')}<span class="ramp"></span>{t(locale, 'desk.hall.more')}</span>
+    </p>
+  </div>
+  {/* Open in the HTML and closed by the script once the canvas is up: without
+      JavaScript the text is the hall, so it must not be hidden behind a click. */}
+  <details class="as-text" id="desk-hall-text" open>
+    <summary>{t(locale, 'desk.hall.text')}</summary>
+    <ul>
+      {series.instruments.map((item) => (
+        <li>{t(locale, 'desk.hall.row', { name: item.name, up: item.up, down: item.down, move: item.peakMove, day: item.peakDay })}</li>
+      ))}
+    </ul>
+  </details>
+</section>

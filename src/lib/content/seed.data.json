@@ -143,11 +143,25 @@
         "changePct": 0.42
       },
       {
+        "id": "stoxx50",
+        "name": { "es": "Euro Stoxx 50", "en": "Euro Stoxx 50" },
+        "value": 4985.2,
+        "decimals": 1,
+        "changePct": 0.27
+      },
+      {
         "id": "sp500",
         "name": { "es": "S&P 500", "en": "S&P 500" },
         "value": 5310.8,
         "decimals": 1,
         "changePct": -0.18
+      },
+      {
+        "id": "nasdaq",
+        "name": { "es": "Nasdaq 100", "en": "Nasdaq 100" },
+        "value": 18640.5,
+        "decimals": 1,
+        "changePct": -0.36
       },
       {
         "id": "eurusd",
@@ -162,6 +176,13 @@
         "value": 2412.5,
         "decimals": 1,
         "changePct": 0.31
+      },
+      {
+        "id": "brent",
+        "name": { "es": "Brent", "en": "Brent" },
+        "value": 78.42,
+        "decimals": 2,
+        "changePct": -0.64
       },
       {
         "id": "btc",

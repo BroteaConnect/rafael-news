@@ -1,0 +1,76 @@
+---
+import type { DeskSeries } from '../../lib/desk/view';
+import { ARROW } from '../../lib/format';
+import { t } from '../../lib/i18n';
+
+interface Props { locale: string; series: DeskSeries }
+const { locale, series } = Astro.props;
+const lead = series.instruments[0]!;
+const { chart } = series;
+const last = chart.pts[chart.pts.length - 1]!;
+const days = series.days;
+---
+
+{/* Geometry in a 0–100 box stretched to the panel; every label is HTML placed
+    in percent. That is what keeps the figures legible on a phone: an SVG that
+    scales as a whole takes its text down with it. */}
+<section class="panel chart rise" style="--i:2" aria-labelledby="chart-title">
+  <div class="panel-head">
+    <div>
+      <h2 class="label" id="chart-title">{t(locale, 'desk.chart.title')} · <span id="chart-name">{lead.name}</span></h2>
+      <p class="figure">
+        <span class="big num" id="chart-value">{lead.value}</span>
+        <span class={`chg ${lead.dir}`} id="chart-chg"><span aria-hidden="true">{ARROW[lead.dir]}</span> {lead.pct}</span>
+        <span class="soft" id="chart-day">{days[days.length - 1]}</span>
+      </p>
+      <p class="soft">
+        {t(locale, 'desk.chart.range', { sessions: days.length })}
+        <span class="num" id="chart-low">{chart.low}</span> – <span class="num" id="chart-high">{chart.high}</span>
+      </p>
+    </div>
+    <ul class="legend" aria-hidden="true">
+      <li><i class="k-line"></i>{t(locale, 'desk.chart.close')}</li>
+      <li><i class="k-peak"></i>{t(locale, 'desk.chart.peak')}</li>
+      {series.marks.length > 0 && <li><i class="k-mark"></i>{t(locale, 'desk.chart.story')}</li>}
+    </ul>
+  </div>
+
+  <div class="plot">
+    <div class="plot-box" id="desk-plot">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="desk-area" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" style="stop-color:var(--accent);stop-opacity:.28" />
+            <stop offset="1" style="stop-color:var(--accent);stop-opacity:0" />
+          </linearGradient>
+        </defs>
+        {chart.ticks.map((tick) => <line class="grid" x1="0" x2="100" y1={tick.y} y2={tick.y} />)}
+        <path id="chart-area" d={chart.area} fill="url(#desk-area)" />
+        <path class="line" id="chart-line" d={chart.line} />
+      </svg>
+      {chart.ticks.map((tick, i) => (
+        <span class="ylab num faint" data-tick={i} style={`top:${tick.y}%`} aria-hidden="true">{chart.tickLabels[i]}</span>
+      ))}
+      <span class="dot dot-peak" id="chart-peak" style={`left:${chart.peak[0]}%;top:${chart.peak[1]}%`} aria-hidden="true"></span>
+      <span
+        class={`note ${chart.peak[0] > 55 ? 'note-left' : ''}`}
+        id="chart-note"
+        style={`left:${chart.peak[0]}%;top:${chart.peak[1]}%`}
+      ><span class="visually-hidden">{t(locale, 'desk.chart.peak')}: </span>{chart.peakLabel}</span>
+      <span class="dot dot-last" id="chart-last" style={`left:${last[0]}%;top:${last[1]}%`} aria-hidden="true"></span>
+      <span class="cursor" id="chart-cursor" hidden aria-hidden="true"><i></i></span>
+      {/* Where the portal published. These are real whatever the series is, and
+          each one opens that day in the archive. */}
+      {series.marks.map((mark) => (
+        <a class="mark" href={mark.href} style={`left:${mark.x}%`}>
+          <span class="visually-hidden">{t(locale, 'desk.chart.mark', { day: mark.day })}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+  <p class="xlabs xlabs-plot num faint" aria-hidden="true">
+    <span>{days[0]}</span>
+    <span>{days[Math.round((days.length - 1) / 2)]}</span>
+    <span>{days[days.length - 1]}</span>
+  </p>
+</section>

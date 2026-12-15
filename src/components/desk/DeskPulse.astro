@@ -1,0 +1,75 @@
+---
+import type { DeskSeries } from '../../lib/desk/view';
+import { t } from '../../lib/i18n';
+
+interface Props { locale: string; series: DeskSeries; bandName: string }
+const { locale, series, bandName } = Astro.props;
+const last = series.days.length - 1;
+const index = series.index[last] ?? 0;
+---
+
+{/* The centrepiece. A cloud of points that settles onto seven counter-rotating
+    bands when the market is calm and breaks into noise when it is agitated.
+    The canvas is decoration over real markup: the index, its band and the four
+    figures around it are text, and they are right without JavaScript. */}
+<section class="panel pulse rise" style="--i:1" aria-labelledby="pulse-title">
+  <div class="panel-head">
+    <div>
+      <h2 class="label" id="pulse-title">{t(locale, 'desk.pulse.title')}</h2>
+      <p class="soft" id="pulse-mode">{t(locale, 'desk.pulse.still')}</p>
+    </div>
+    <p class="pulse-index">
+      <span class="visually-hidden">{t(locale, 'desk.vitals.index')}: </span>
+      <span class="big num" id="pulse-index">{index}</span>
+      <span class="faint">{t(locale, 'desk.pulse.of')} · <span id="pulse-band">{bandName}</span></span>
+    </p>
+  </div>
+
+  <div class="core" id="desk-core-box">
+    <div class="core-glow" aria-hidden="true"></div>
+    <canvas id="desk-core" aria-hidden="true"></canvas>
+    <div class="core-dial">
+      <svg viewBox="0 0 476 476" aria-hidden="true">
+        <defs>
+          <linearGradient id="desk-ring" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" style="stop-color:var(--text)" />
+            <stop offset="1" style="stop-color:var(--accent)" />
+          </linearGradient>
+        </defs>
+        {/* 72 ticks and 12 long ones, as two dashed circles instead of 84 lines. */}
+        <circle class="ticks" cx="238" cy="238" r="206" pathLength="72" stroke-dasharray="0.06 0.94" />
+        <circle class="ticks ticks-long" cx="238" cy="238" r="208" pathLength="12" stroke-dasharray="0.012 0.988" />
+        <ellipse class="orbit" cx="238" cy="238" rx="197" ry="76" />
+        <ellipse class="orbit orbit-b" cx="238" cy="238" rx="217" ry="134" />
+        <g transform="rotate(-90 238 238)">
+          <circle class="ring-track" cx="238" cy="238" r="176" />
+          <circle class="ring" id="ring-scrub" cx="238" cy="238" r="176" pathLength="100" stroke-dasharray="100 100" />
+          <circle class="ring-track" cx="238" cy="238" r="190" />
+          <circle class="ring" id="ring-index" cx="238" cy="238" r="190" pathLength="100" stroke-dasharray={`${index} 100`} />
+        </g>
+      </svg>
+      <dl class="core-chips">
+        <div class="c1"><dt>{t(locale, 'desk.chip.up')}</dt><dd class="num" id="chip-up">{series.up}</dd></div>
+        <div class="c2"><dt>{t(locale, 'desk.chip.avg')}</dt><dd class="num" id="chip-avg">{series.avg}</dd></div>
+        <div class="c3"><dt>{t(locale, 'desk.chip.down')}</dt><dd class="num" id="chip-down">{series.down}</dd></div>
+        <div class="c4"><dt id="chip-top-name">{series.topName}</dt><dd class="num" id="chip-top">{series.topMove}</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  {/* A real range input: arrow keys, Home and End replay the window with no
+      extra code, and a screen reader hears the day through aria-valuetext. */}
+  <div class="scrub" id="desk-scrub-box" hidden>
+    <p class="scrub-row">
+      <label for="desk-scrub">{t(locale, 'desk.scrub.label')} <span class="num" id="scrub-day">{series.days[last]}</span></label>
+      <span class="faint" id="scrub-hint">{t(locale, 'desk.scrub.hint')}</span>
+      <button type="button" class="chip chip-btn" id="scrub-back" hidden>{t(locale, 'desk.scrub.back')}</button>
+    </p>
+    <input type="range" id="desk-scrub" min="0" max={last} value={last} step="1" aria-valuetext={series.days[last]} />
+    <p class="xlabs num faint" aria-hidden="true">
+      <span>{series.days[0]}</span>
+      <span>{series.days[Math.round(last / 2)]}</span>
+      <span>{series.days[last]}</span>
+    </p>
+  </div>
+</section>

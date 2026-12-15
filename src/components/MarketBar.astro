@@ -60,6 +60,11 @@ const stale = isStale(market);
     margin: 0;
     padding: 0;
     overflow-x: auto;
+    /* The scroller has to be the containing block of what is inside it. Each
+     * quote carries a `.visually-hidden` label, which is `position: absolute`:
+     * without this it escapes the scroller and every quote that does not fit
+     * widens the whole PAGE — a sideways scroll on every phone. */
+    position: relative;
     scrollbar-width: none;
     /* En móvil rueda; cada indicador encaja entero, no a medias. */
     scroll-snap-type: x proximity;

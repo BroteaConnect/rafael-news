@@ -2,7 +2,8 @@
 
 Financial news portal: a curated front page with the day's stories, a market
 bar, the newsletter and the analyst behind it. Server-rendered Astro (node
-adapter), Spanish by default at `/`, English at `/en/`.
+adapter), Spanish by default at `/`, English at `/en/`. `/mesa` is the desk: a
+console with the market's pulse, the latest sessions and the stories behind them.
 
 ## About
 - **Project:** Rafael Ojeda News (`rafael-news`)
